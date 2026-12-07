@@ -378,7 +378,8 @@ writes pages.
 - On a day with nothing to do, the model is never invoked. Silence is success,
   a notification fires only on failure, with one exception: the claude sign-in
   the workers run on ends on a fixed date, so the daily ingest asks
-  `claude auth status` and warns you from a week before it can end.
+  `claude auth status` and warns you from a week before it can end (an older
+  CLI reports no end date; the log then asks you to update it).
 
 Each of those exists because the missing version of it caused a real failure.
 
