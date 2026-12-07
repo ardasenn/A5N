@@ -88,6 +88,12 @@ def main():
     line = message(answer, datetime.datetime.now(datetime.timezone.utc))
     if line:
         print(line)
+    elif (answer.get("authMethod") == "claude.ai"
+          and "loginExpiresAt" not in answer):
+        # claude 2.1.292 has no such field. Only being signed out can be told
+        # there, and silence would read as weeks left.
+        print("sign-in check: this claude CLI reports no end date, "
+              "run: claude update, to be warned ahead", file=sys.stderr)
     return 0
 
 

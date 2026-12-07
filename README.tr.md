@@ -385,7 +385,8 @@ ve sayfa yazar.
 - Yapılacak iş olmayan günde model hiç çağrılmaz. Sessizlik başarıdır,
   bildirim sadece hatada düşer. Tek istisna: işçilerin kullandığı claude
   girişi sabit bir tarihte biter, bu yüzden günlük ingest `claude auth status`
-  komutuna sorar ve giriş bitebilecek olmadan bir hafta önce uyarır.
+  komutuna sorar ve giriş bitebilecek olmadan bir hafta önce uyarır (eski bir
+  CLI bitiş tarihi vermez; o durumda log güncellemeni söyler).
 
 Bunların her biri, eksik olduğu bir versiyonda gerçek bir arıza yaşandığı için
 var.
