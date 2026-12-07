@@ -63,7 +63,7 @@ export A5N_SYNC_RETRY_DELAY=0 A5N_SYNC_POLL=1 A5N_SYNC_WAIT=3
 export A5N_LOCK_POLL=1 A5N_LOCK_WAIT=30
 export A5N_PROMPT_FILE="$TOP/unit-prompt.md" A5N_LINT_PROMPT_FILE="$TOP/lint-prompt.md"
 unset A5N_NO_NOTIFY A5N_CONFIG A5N_MAX_UNITS A5N_UNIT_TIMEOUT A5N_LINT_PROJECTS A5N_OSASCRIPT
-unset FAKE_RUNNER_HOOK FAKE_RUNNER_SLEEP FAKE_RUNNER_PIDFILE FAKE_RUNNER_SHARED
+unset FAKE_RUNNER_HOOK FAKE_RUNNER_SLEEP FAKE_RUNNER_PIDFILE FAKE_RUNNER_SHARED FAKE_RUNNER_AUTH
 mkdir -p "$XDG_CONFIG_HOME" "$TOP/bin" "$A5N_TEST_CALLS"
 print -r -- "[fakedrive]
 type = local" > "$RCLONE_CONFIG"
@@ -508,6 +508,23 @@ t_notify_linux() {
   forget_calls
   A5N_NO_NOTIFY=1 A5N_PROMPT_FILE="$W/missing.md" a5n m1 daily-ingest.sh
   check_eq "A5N_NO_NOTIFY silences it" "" "$(calls notify)"
+}
+
+# A claude.ai sign-in ends on a fixed date, and the first sign used to be a
+# failed run. The ingest says so ahead, on a day with nothing to process too.
+t_signin_warning() {
+  world signin
+  machine_config m1 off yes alpha
+  machine_local m1
+  a5n m1 daily-ingest.sh
+  check_eq "a healthy sign-in is quiet" "" "$(calls notify)"
+  FAKE_RUNNER_AUTH='{"loggedIn": true, "loginExpiresAt": "2000-01-05T00:00:00.000Z"}' \
+    a5n m1 daily-ingest.sh
+  has "notify-send got the title" "$(calls notify)" "--app-name=A5N A5N sign-in"
+  has "it says what to run" "$(calls notify)" "run: claude auth login"
+  has "the log has it too" "$(vlog m1)" "WARNING: the claude sign-in can end"
+  has "asked on a day with nothing to do" "$(vlog m1)" "queue empty"
+  check_eq "asking is no worker run" "" "$(calls workers)"
 }
 
 # macOS has no timeout(1), and osascript ran with no bound: a notification

@@ -24,7 +24,7 @@
 #            vault: raw present with no id trace means queued).
 #
 #   On an empty day the model is never invoked. Silence is success, a
-#   notification only fires on failure.
+#   notification only fires on failure, or when the CLI sign-in is ending.
 #
 # Every setting comes from config.ini through scripts/config.py. Without a
 # config file this script refuses to start, which is what keeps a checkout of
@@ -93,6 +93,16 @@ log() { echo "[$(date '+%F %T')] $*" >> "$LOG"; }
 notify_fail() {
   log "FAILED: $1"
   a5n_desktop_notify "A5N ingest" "$1"
+}
+
+# Not a failure yet, so no FAILED line: the workers run on the CLI's own
+# sign-in, and it ends on a fixed date (signin-check.py).
+warn_signin() {
+  local msg
+  msg="$(python3 "$SCRIPT_DIR/signin-check.py" 2>> "$LOG")"
+  [ -n "$msg" ] || return 0
+  log "WARNING: $msg"
+  a5n_desktop_notify "A5N sign-in" "$msg"
 }
 
 # Shared with the other drivers: the notification itself and the
@@ -227,6 +237,11 @@ fi
 # Raw files up, then the commits out, lock or no lock: none of this can race
 # the other machine's workers.
 sync_publish
+
+# Asked here, after capture and the waits for the remote: the one time
+# critical step is not held up, and a run caught up at boot asks once
+# somebody can see the answer. Before the queue, so an empty day asks too.
+warn_signin
 
 # ---- Layer 2: one worker per unit ------------------------------------------
 # The queue step is checked like capture: an ignored crash here would print
