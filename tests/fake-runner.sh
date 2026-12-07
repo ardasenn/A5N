@@ -23,6 +23,14 @@
 # $A5N_TEST_CALLS/runner.log: that is how a test sees what the driver
 # passed, the turn limit among them.
 set -u
+# The ingest also asks the CLI about its sign-in. That is no worker run, so it
+# leaves no line in the logs the tests count. FAKE_RUNNER_AUTH replaces the
+# answer.
+if [ "${1:-}" = auth ]; then
+  healthy='{"loggedIn": true}'
+  print -r -- "${FAKE_RUNNER_AUTH:-$healthy}"
+  exit 0
+fi
 # Stopped with TERM, the runner takes its sleep along: a sleep left in the
 # driver's session would hide the leaks t_stopped_run looks for.
 trap 'kill $! 2>/dev/null; exit 143' TERM

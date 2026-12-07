@@ -62,6 +62,7 @@ python3 tests/capture-folders.py       # any OS, scratch only
 python3 tests/privacy.py               # any OS, scratch only
 python3 tests/mcp-read.py              # any OS, scratch only
 python3 tests/mcp-write.py             # any OS, scratch only
+python3 tests/signin-check.py          # any OS, scratch only
 zsh tests/sync-e2e.sh                  # Linux, needs rclone; scratch only
 ```
 
