@@ -2,7 +2,8 @@
 """Say ahead of time that the sign-in the workers run on is ending.
 
 Prints one line when the user has to run `claude auth login`, nothing
-otherwise, and always exits 0: a check that cannot answer must not fail a run.
+otherwise. A CLI that cannot answer is not a failure and exits 0, the run must
+go on; a missing or broken config exits 1, like every entry point.
 
 A claude.ai sign-in has a fixed end date that refreshing does not move. Once
 it passes, every worker fails and the queue grows, and the first sign used to
@@ -77,8 +78,8 @@ def main():
             return 0
         binary = resolve_runner_bin(cfg)
     except ConfigError as exc:
-        print(f"sign-in check skipped: {exc}", file=sys.stderr)
-        return 0
+        print(exc, file=sys.stderr)
+        return 1
     answer = auth_status(binary)
     if answer is None:
         print(f"sign-in check skipped: no answer from {binary} auth status",

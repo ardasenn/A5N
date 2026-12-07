@@ -94,6 +94,13 @@ def main():
     out, rc, asked = run(ending_in(1), engine="codex")
     check(out == "" and rc == 0 and asked == "", "codex is never asked")
 
+    done = subprocess.run(
+        [sys.executable, CHECK],
+        env=dict(os.environ, A5N_CONFIG="/nonexistent/config.ini"),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    check(done.returncode == 1 and "config not found" in done.stderr,
+          "no config fails and says so")
+
     if FAILS:
         print(f"\n{len(FAILS)} FAILED")
         return 1
